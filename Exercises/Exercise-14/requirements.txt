@@ -1,0 +1,5 @@
+duckdb==2.0.1
+polars==2.2.0
+pyarrow==26.0.1
+pyiceberg[sql-sqlite,pyarrow,pyiceberg-core]==0.12.0
+pytest==8.4.2
