@@ -27,8 +27,23 @@ trip_id,start_time,end_time,bikeid,tripduration,from_station_id,from_station_nam
 25223641,2019-10-01 00:02:16,2019-10-01 00:06:34,6328,258.0,19,Throop (Loomis) St & Taylor St,241,Morgan St & Polk St,Subscriber,Male,1998
 ```
 
-Your job is to read this files with `PySpark` and answer the following questions. Each question
-should be output as a report in `.csv` format in a `reports` folder.
+**Note: the two files do not share the same schema.** Divvy changed its export format in 2020.
+`Divvy_Trips_2019_Q4` uses the layout above. `Divvy_Trips_2020_Q1` looks like this ...
+```
+ride_id,rideable_type,started_at,ended_at,start_station_name,start_station_id,end_station_name,end_station_id,start_lat,start_lng,end_lat,end_lng,member_casual
+EACB19130B0CDA4A,docked_bike,2020-01-21 20:06:59,2020-01-21 20:14:30,Western Ave & Leland Ave,239,Clark St & Leland Ave,326,41.9665,-87.6884,41.9671,-87.6674,member
+```
+
+Your job is to read these files with `PySpark` and answer the following questions. Each question
+should be output as its own report in `.csv` format in a `reports` folder (one `.csv` per question).
+
+How to treat the two files:
+- Questions 1-4 should be answered across **both** files combined. Normalize them to a common
+  set of columns first (e.g. `start_time`/`started_at`, `from_station_name`/`start_station_name`),
+  and derive trip duration from the start and end timestamps because the 2020 file has no
+  `tripduration` column.
+- Questions 5 and 6 can only be answered from the 2019 Q4 file, because the 2020 Q1 file has
+  no `gender` or `birthyear` columns.
 
 1. What is the `average` trip duration per day?
 2. How many trips were taken each day?
