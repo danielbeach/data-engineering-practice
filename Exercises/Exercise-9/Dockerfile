@@ -1,10 +1,6 @@
-FROM ubuntu:18.04
+FROM python:3.12-slim
 
-RUN apt-get update && \
-    apt-get install -y vim software-properties-common python3.8 python3-pip libpq-dev build-essential libssl-dev libffi-dev python3-dev && \
-    apt-get clean
-
-WORKDIR app
+WORKDIR /app
 COPY . /app
 
-RUN pip3 install -r requirements.txt
+RUN python3 -m pip install --no-cache-dir -r requirements.txt
