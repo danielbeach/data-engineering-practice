@@ -1,0 +1,4 @@
+<clickhouse>
+    <!-- Let ClickHouse read the Iceberg warehouse that the Python container writes. -->
+    <user_files_path>/app/warehouse/</user_files_path>
+</clickhouse>

@@ -100,3 +100,45 @@ The [tenth exercise](https://github.com/danielbeach/data-engineering-practice/tr
 This exercise is to help you learn Data Quality, specifically a tool called Great Expectations. You will
 be given an existing dataset in CSV format, as well as an existing pipeline. There is a data quality issue , 
 and you will be asked to implement some Data Quality checks to catch some of these issues.
+
+
+### Lakehouse Track
+A multi-part track where you build one lakehouse pipeline end to end with `Polars`, `Apache Iceberg`,
+`DuckDB` and `ClickHouse`. Each exercise builds on the output of the previous one and ships with
+tests that define "done": run `docker-compose up test`.
+
+#### Exercise 11 - Bronze Ingest with Polars
+The [eleventh exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-11)
+starts the track. You will lazily ingest three months of messy Divvy bike-trip CSVs into a typed,
+partitioned Parquet bronze layer with `Polars`: enforcing a schema, handling column drift,
+deduplicating, and routing bad rows to a rejects file instead of dropping them.
+
+#### Exercise 12 - Your First Apache Iceberg Table
+The [twelfth exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-12)
+introduces Apache Iceberg. You'll create a local Iceberg catalog with `PyIceberg` and load the bronze data
+into a real Iceberg table with an explicit schema, hidden partitioning by `month(started_at)`, and one
+snapshot per month, then explore the metadata files that make it all work.
+
+#### Exercise 13 - Upserts, Deletes, Schema Evolution and Time Travel
+The [thirteenth exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-13)
+applies a batch of real-world corrections to the Iceberg table: tag a snapshot, add a column without
+rewriting data, delete rides, upsert late-arriving and corrected rides, compact small files, and expire
+old snapshots, all while keeping the "before" version queryable with time travel.
+
+#### Exercise 14 - Silver and Gold Models with DuckDB
+The [fourteenth exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-14)
+uses `DuckDB` to read the bronze Iceberg table in place and build the silver and gold layers of a medallion
+architecture in SQL: cleaning and validity flags, daily station metrics, top routes per month with window
+functions, and 7-day rolling totals, written back to the catalog as Iceberg tables.
+
+#### Exercise 15 - A Serving Layer with ClickHouse
+The [fifteenth exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-15)
+puts `ClickHouse` in front of the lake. You'll query the gold Iceberg tables in place, then design native
+`MergeTree` serving tables (sorting keys, partitions, tight types) and a materialized view feeding a
+`SummingMergeTree`, and answer dashboard-style queries from them.
+
+#### Exercise 16 - Capstone: An Incremental, Idempotent Pipeline
+The [sixteenth exercise](https://github.com/danielbeach/data-engineering-practice/tree/main/Exercises/Exercise-16)
+ties the track together. Build a pipeline that loads new monthly files incrementally, tracks a high-water
+mark inside the table, deduplicates against existing data, commits atomically, refreshes only the affected
+gold partitions, and blocks a bad file with data quality gates, safely rerunnable at any time.

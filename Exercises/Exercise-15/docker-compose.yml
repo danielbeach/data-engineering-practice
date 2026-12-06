@@ -1,0 +1,42 @@
+services:
+    clickhouse:
+      image: "clickhouse/clickhouse-server:26.8"
+      environment:
+        CLICKHOUSE_USER: lakehouse
+        CLICKHOUSE_PASSWORD: lakehouse
+        CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+        CLICKHOUSE_DO_NOT_CHOWN: 1
+      volumes:
+        - ./warehouse:/app/warehouse:ro
+        - ./clickhouse/user_files.xml:/etc/clickhouse-server/config.d/user_files.xml:ro
+      ports:
+        - "8123:8123"
+      ulimits:
+        nofile:
+          soft: 262144
+          hard: 262144
+      healthcheck:
+        test: ["CMD", "clickhouse-client", "--user", "lakehouse", "--password", "lakehouse", "-q", "SELECT 1"]
+        interval: 2s
+        timeout: 5s
+        retries: 30
+    test:
+      image: "exercise-15"
+      depends_on:
+        clickhouse:
+          condition: service_healthy
+      environment:
+        CLICKHOUSE_HOST: clickhouse
+      volumes:
+        - .:/app
+      command: python3 -m pytest -v
+    run:
+      image: "exercise-15"
+      depends_on:
+        clickhouse:
+          condition: service_healthy
+      environment:
+        CLICKHOUSE_HOST: clickhouse
+      volumes:
+        - .:/app
+      command: sh -c "python3 setup_gold.py && python3 main.py"

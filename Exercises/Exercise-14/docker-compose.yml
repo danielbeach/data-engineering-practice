@@ -1,0 +1,11 @@
+services:
+    test:
+      image: "exercise-14"
+      volumes:
+        - .:/app
+      command: python3 -m pytest -v
+    run:
+      image: "exercise-14"
+      volumes:
+        - .:/app
+      command: sh -c "python3 setup_table.py && python3 main.py"
